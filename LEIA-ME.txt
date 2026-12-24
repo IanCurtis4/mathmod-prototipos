@@ -10,11 +10,13 @@ circulos-de-giz/index.html   Círculos de giz
 tela-dos-rituais/index.html  Tela dos rituais
 grandes-rituais/index.html   Grandes rituais em 3D
 
+links.js                     mantém um endereço só para cada página
+
 mesa/imagens, circulos-de-giz/imagens e capas guardam as imagens.
 Os dois protótipos 3D usam a biblioteca three.js (licença MIT), que vai na pasta de cada um.
 fontes guarda as letras e as licenças delas (OFL, uso livre).
 
-Para usar só um protótipo, leve a pasta dele e a pasta fontes, lado a lado.
+Para usar só um protótipo, leve a pasta dele, a pasta fontes e o links.js, lado a lado.
 Para mostrar dentro de uma página que já existe:
 
 <iframe src="mathmod-prototipos/mesa/index.html" title="Mesa com fórmulas"

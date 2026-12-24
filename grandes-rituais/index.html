@@ -41,7 +41,7 @@ dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 14px;margin:0;p
 @media(max-width:480px){.phases button{font-size:13px}}
 .volta{display:block;padding:14px max(16px,calc(50vw - 620px)) 0;color:var(--teal)}
 </style></head><body>
-<a class="volta" href="../index.html">Todos os protótipos</a>
+<a class="volta" href="../">Todos os protótipos</a>
 
 <section class="band">
  <div class="top">
@@ -281,4 +281,5 @@ function lang(){
 $('ops').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.i;if(id!=null)have[id]=(have[id]+1)%9;else goal=goal>=8?4:goal+1;lang();(id!=null?document.querySelector(`#ops [data-i="${id}"]`):$('goal')).focus()};
 lang();
 }
-</script></body></html>
+</script><script src="../links.js"></script>
+</body></html>

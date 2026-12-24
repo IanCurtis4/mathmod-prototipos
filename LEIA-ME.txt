@@ -3,12 +3,15 @@ PROTÓTIPOS DO MATHMOD
 Suba esta pasta inteira para o site, sem mudar os nomes nem a organização.
 Pode ser na raiz ou em uma subpasta: todos os caminhos são relativos.
 
-index.html                   página que leva aos dois protótipos
+index.html                   página que leva aos quatro protótipos
 mesa/index.html              Mesa com fórmulas
 mesa/alfabeto.html           o que cada símbolo quer dizer
 circulos-de-giz/index.html   Círculos de giz
+tela-dos-rituais/index.html  Tela dos rituais
+grandes-rituais/index.html   Grandes rituais em 3D
 
 mesa/imagens, circulos-de-giz/imagens e capas guardam as imagens.
+Os dois protótipos 3D usam a biblioteca three.js (licença MIT), que vai na pasta de cada um.
 fontes guarda as letras e as licenças delas (OFL, uso livre).
 
 Para usar só um protótipo, leve a pasta dele e a pasta fontes, lado a lado.

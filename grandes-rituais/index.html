@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grandes rituais em 3D</title>
+<meta name="description" content="Protótipo interativo dos grandes rituais em 3D do MathMod.">
+<link rel="stylesheet" href="../fontes/fontes.css">
+<style>
+:root{color-scheme:dark;--bg:#17171c;--slab:#23232a;--edge:#3b3a45;--ink:#f2e9d8;--soft:#b9b0a0;--teal:#6de2d6;--gold:#f0c65a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Jersey 15","Atkinson Hyperlegible",sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,5vw,52px)}h2{font-size:clamp(34px,4.2vw,46px)}h3{font-size:27px}
+p{margin:0;max-width:66ch}
+.band{padding-block:clamp(22px,3.4vw,48px);padding-inline:max(16px,calc(50vw - 620px))}
+.slab{background:var(--slab)}
+.top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(18px,2.6vw,36px);align-items:start}
+.view{position:relative;height:clamp(360px,62vh,640px);background:#101014;overflow:hidden;touch-action:pan-y;cursor:grab}
+.view canvas{display:block;width:100%;height:100%}
+.tag{position:absolute;left:0;top:0;padding:1px 8px;background:#101014d9;font-size:15px;white-space:nowrap;pointer-events:none}
+.hint{position:absolute;right:10px;bottom:8px;font-size:14px;color:var(--soft);pointer-events:none}
+.row{display:flex;flex-wrap:wrap;gap:8px}.side{display:grid;gap:16px}
+button{font:inherit;font-size:16px;min-height:44px;padding:6px 13px;color:var(--ink);background:transparent;border:2px solid var(--edge);cursor:pointer}
+button:hover{border-color:var(--soft)}button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:#17171c;border-color:var(--ink)}
+#play{background:var(--teal);border-color:var(--teal);color:#0d2321;font-weight:700;min-width:104px}
+.phases{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:10px}
+.phases button{padding:4px 2px;font-size:15px;border-width:0 0 4px;border-color:var(--edge)}
+.phases button[aria-pressed=true]{background:none;color:var(--teal);border-color:var(--teal)}
+.say{min-height:4.7em;margin-top:10px}
+label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px}label b{color:var(--teal)}
+input[type=range]{grid-column:1/-1;width:100%;height:32px;accent-color:var(--teal);margin:0}
+dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 14px;margin:0;padding:12px 14px;background:#101014}dt{color:var(--soft)}dd{margin:0;text-align:right;font-weight:700}
+.corners{display:grid;gap:10px;margin:0;padding:0;list-style:none}.corners li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;font-size:16px;line-height:1.4}
+.corners canvas,.op canvas{image-rendering:pixelated}.corners b{color:var(--ink)}.corners span{color:var(--soft)}
+.op{display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,1.1fr);gap:14px 28px;align-items:center;padding-block:18px;border-top:2px solid var(--edge)}
+.op>svg{width:200px;height:104px;display:block}.beads{display:flex;flex-wrap:wrap;gap:10px}
+.bead{display:grid;justify-items:center;gap:2px;min-width:52px;min-height:62px;padding:4px;border:2px solid var(--edge);background:#17171c}
+.bead b{font-size:18px;line-height:1.1}.bead.out{opacity:.28}.bead.res{border-color:var(--teal)}div.bead{padding:6px}
+.op p{font-size:16px;color:var(--soft)}.op p b{color:var(--ink)}
+.code{margin-top:18px;padding:14px;background:#101014;font-size:18px;line-height:1.7;overflow-wrap:anywhere}.code i{font-style:normal;color:var(--teal)}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}.op{grid-template-columns:minmax(0,1fr)}.view{height:min(420px,58vh)}}
+@media(max-width:480px){.phases button{font-size:13px}}
+.volta{display:block;padding:14px max(16px,calc(50vw - 620px)) 0;color:var(--teal)}
+</style></head><body>
+<a class="volta" href="../index.html">Todos os protótipos</a>
+
+<section class="band">
+ <div class="top">
+  <div>
+   <div class="view" id="view" role="img" aria-label="Cena 3D do ritual"><span class="hint">arraste para girar</span></div>
+   <div class="phases" id="phases"></div>
+   <p class="say" id="say" aria-live="polite"></p>
+  </div>
+  <div class="side">
+   <h1>Grandes rituais em 3D</h1>
+   <div class="row" id="pick"></div>
+   <div class="row"><button id="play">Pausar</button><button id="shape">Forma: esfera</button></div>
+   <label for="r1"><span id="n1"></span><b id="o1"></b><input type="range" id="r1"></label>
+   <label for="r2"><span id="n2"></span><b id="o2"></b><input type="range" id="r2"></label>
+   <dl id="facts"></dl>
+  </div>
+ </div>
+</section>
+
+<section class="band slab">
+ <h2 id="ch">Uma magia inteira em cada canto</h2>
+ <p style="margin:10px 0 20px" id="cp"></p>
+ <ul class="corners" id="corners"></ul>
+</section>
+
+<section class="band">
+ <h2>Funções desenhadas</h2>
+ <p style="margin:10px 0 20px">Uma lista é uma linha com contas. Toque em uma conta para mudar quantos pontos ela tem, de 0 a 8. O resto da conta acontece sozinho, de cima para baixo.</p>
+ <div id="ops"></div>
+ <p class="code" id="code"></p>
+</section>
+
+<script src="three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),TAU=Math.PI*2,mix=(a,b,f)=>a+(b-a)*f,sat=x=>Math.max(0,Math.min(1,x)),ease=x=>x*x*(3-2*x);
+const num=x=>Math.round(x).toLocaleString('pt-BR'),dec=x=>x.toLocaleString('pt-BR',{maximumFractionDigits:1});
+const CHALK='#f2e9d8',TEAL='#6de2d6',GOLD='#f0c65a';
+
+// ---- símbolos: # é giz, o é verde-água
+const G={
+ rol:`..#######..|.#.......#.|.#.o.###.#.|.#.......#.|.#.o.###.#.|.#.......#.|.#.o.###.#.|.#.......#.|..#######..`,
+ estado:`....###....|...#...#...|..#..o..#..|.#..ooo..#.|.#...o...#.|.#.......#.|..#.....#..|...#...#...|....###....`,
+ forca:`.....#.....|....###....|...#.#.#...|.....#.....|.....#.....|..o..#..o..|...........|.o.......o.|...o...o...`,
+ tempo:`#########|.#.....#.|..#.o.#..|...#o#...|....#....|...#o#...|..#...#..|.#.ooo.#.|#########`,
+ materia:`...#####...|..#....##..|.#....#.#..|#######..#.|#.....#..#.|#..o..#..#.|#.....#.#..|#.....##...|#######....`,
+ camara:`....###....|..##...##..|.#ooooooo#.|.#.......#.|#ooooooooo#|.#.......#.|.#ooooooo#.|..##...##..|....###....`,
+ quantos:`..#...#..|..#...#..|#########|..#.o.#..|..#...#..|#########|..#...#..|..#...#..`,
+ rede:`....###....|....#o#....|....###....|..#.....#..|###.....###|#o#.....#o#|###.....###`,
+ passo:`#........|#..o.....|#........|#####....|....#..o.|....#....|....#####|........#|........#`,
+ ancora:`...###...|..#...#..|.#..o..#.|#..ooo..#|.#..o..#.|..#...#..|...###...`};
+function glyph(k,s=4){const r=G[k].split('|'),c=document.createElement('canvas');c.width=r[0].length*s;c.height=r.length*s;const x=c.getContext('2d');
+ r.forEach((l,j)=>[...l].forEach((h,i)=>{if(h!=='.'){x.fillStyle=h==='#'?CHALK:TEAL;x.fillRect(i*s,j*s,s,s)}}));return c}
+
+// ---- os rituais
+const PH=['Desenho','Ensaio','Giro','Crescimento','Vigente'],AT=[0,.17,.32,.56,.84,1];
+const R={
+ protecao:{name:'Proteção',n:4,r1:['Raio do perfil em pé',3,8,1,5],r2:['Raio da figura no chão',12,24,1,20],
+  say:['O quadrado no chão tem uma Âncora em cada canto. No meio, um círculo de giz em pé, sobre blocos-guia.','Agachar e tocar mostra a casca no ar, sem gastar nada. O que falta aparece em dourado.','O círculo gira meia-volta em torno do eixo e fecha a esfera. A casca de giz cobre os blocos-guia.','A casca cresce camada por camada até o raio do mundo. A cada bloco de raio, a figura no chão vale uma vez o perfil.','Só a casca trabalha. Quem assinou o Rol passa e fica protegido dentro dela. Criaturas hostis são empurradas ao tocá-la.'],
+  cp:'O quadrado mantém um estado e faz quatro perguntas. Aqui, quem responde cada uma é um círculo completo, com a própria Âncora.',
+  corners:[['rol','Quem','O Rol. Cada pessoa assina tocando esta Âncora, e só o dono apaga uma assinatura.'],['estado','Qual estado','Um círculo comum, com até três frases. Por exemplo, Resistência para o Rol e um empurrão para as criaturas hostis.'],['forca','Em que nível','Um pentágono que mede, ou um Coro Harmônico inteiro, que multiplica o empurrão.'],['tempo','Por quanto tempo','A Cisterna que paga. Quando ela seca, a casca espera, sem se desfazer.']]},
+ camara:{name:'Câmara',n:4,r1:['Raio do perfil em pé',2,4,1,4],r2:['Raio da figura no chão',1,2,1,2],small:1,
+  say:['A Câmara é o lugar onde o Nexus guarda itens. Ela é uma magia menor, que cabe em um canto dele.','O ensaio mostra o tamanho real e as fatias. Mude a forma e compare os números.','O perfil gira e fecha o sólido.','A casca cresce até o tamanho do mundo. Nada dentro dela é ocupado: a casca é só um limite.','Cada fatia fina guarda até 8 tipos de item. O volume diz quantos itens cabem, e a casca diz quanto custa manter.'],
+  cp:'O Nexus é o Centro da rede em escala maior. O quadrado dele mantém um estoque, com as mesmas quatro perguntas de hoje.',
+  corners:[['materia','O quê','Uma peneira: quais itens entram, e em que ordem de preferência.'],['camara','Onde','A Câmara acima. Outras Câmaras dentro da área entram sozinhas no Depósito.'],['quantos','Quantos','As metas de fabricação, como uma lista de itens com pontos.'],['tempo','De quanto em quanto tempo','A batida e a Cisterna que paga a manutenção.']]},
+ arquimedes:{name:'Broca de Arquimedes',n:3,r1:['Passo por volta',6,14,1,8],r2:['Raio da figura no chão',12,16,1,12],drill:1,
+  say:['O perfil é a ponta da broca: um círculo pequeno, ao lado do eixo. O símbolo Passo fica na linha que sai do eixo.','O ensaio mostra a galeria inteira e o preço, antes de cavar.','A ponta gira em torno do eixo.','A cada volta ela também se afasta. Girar e se afastar ao mesmo tempo desenha uma espiral de Arquimedes.','Uma galeria só, na altura da Âncora, passa perto de tudo ao redor. O que ela cava vai para a rede.'],
+  cp:'O triângulo leva uma quantidade e faz três perguntas. O perfil e o passo dizem onde ele trabalha.',
+  corners:[['materia','O quê','Tudo cava a galeria. Um grupo, como “qualquer minério”, tira só aquilo e deixa a pedra.'],['rede','Para onde','A rede, ou um baú encostado na Âncora do canto.'],['quantos','Quantos por batida','Até 64 blocos por segundo, como o Torno.']]},
+ riemann:{name:'Broca de Riemann',n:3,r1:['Folhas',1,6,1,4],r2:['Raio da figura no chão',12,16,1,12],drill:1,
+  say:['Agora o Passo fica no próprio eixo. A broca gira e desce.','O ensaio mostra só a primeira folha. As outras ainda não foram apostadas.','A linha gira em torno do eixo, que é o ponto de ramificação.','Depois de uma volta ela não chega ao mesmo lugar, e sim à folha de baixo. É a superfície de Riemann do logaritmo.','A colheita só é sua quando a broca volta à primeira folha. Se ela parar no meio, os minérios ficam onde estavam e o Resto se perde.'],
+  cp:'O mesmo triângulo, com risco: cada folha custa o dobro da anterior, e o jogador decide quando voltar.',
+  corners:[['materia','O quê','Só um grupo de minério. Esta broca não abre galeria.'],['rede','Para onde','A rede recebe tudo de uma vez, na volta.'],['quantos','Quantas folhas','De 1 a 6 pontos. Um pentágono aqui para a descida quando já há o bastante.']]}
+};
+let cur='protecao',v1=5,v2=20,shape=0,t=0,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+const SH=['esfera','coluna','disco'];
+/** Metade do perfil: pontos [distância do eixo, altura a partir do centro]. */
+function profile(){const r=v1,o=[];if(cur==='camara'&&shape){const w=shape===1?r/2:r*1.25,h=shape===1?r*1.5:r/3;return[[0,-h],[w,-h],[w,h],[0,h]]}
+ for(let i=0;i<=28;i++){const a=-Math.PI/2+Math.PI*i/28;o.push([Math.max(0,r*Math.cos(a)),r*Math.sin(a)])}return o}
+const reach=()=>v2*4,start=()=>v2+4,BIT=1.5;
+function facts(){
+ if(cur==='protecao'){const W=v1*v2;return[['Raio no mundo',`${v1} × ${v2} = ${W>128?'128 (limite)':W} blocos`],['Blocos-guia',v1*8],['Giz do perfil',Math.ceil(TAU*v1/8)],['Manter por hora',dec((Math.min(W,128)/25)**2)+' de Resto'],['Distância entre os cantos',dec(v2*Math.SQRT2)+' blocos']]}
+ if(cur==='camara'){const p=profile(),k=v2;let V=0,A=0,h=(p[p.length-1][1]-p[0][1])*k;
+  if(shape){const w=p[1][0]*k;V=Math.PI*w*w*h;A=TAU*w*(w+h)}else{const r=v1*k;V=4/3*Math.PI*r**3;A=4*Math.PI*r*r}
+  return[['Volume no mundo',num(V)+' blocos'],['Cabem',num(V*1728)+' itens'],['Tipos de item',num(Math.floor(h+1e-6)*8)],['Casca',num(A)+' blocos'],['Manter por hora',dec(A/50)+' de Resto']]}
+ if(cur==='arquimedes'){const L=Math.PI*(reach()**2-start()**2)/v1,V=L*Math.PI*BIT*BIT;return[['Alcance',`4 × ${v2} = ${reach()} blocos`],['Galeria',num(L)+' blocos de comprimento'],['Terra tirada',num(V)+' blocos'],['Preço',num(V/64)+' de Resto'],['Tempo, a 64 por segundo',dec(V/64/60)+' min']]}
+ return[['Alcance',`4 × ${v2} = ${reach()} blocos`],['Profundidade',v1*8+' blocos'],['Última folha',num(32*2**(v1-1))+' de Resto'],['Tudo',num(32*(2**v1-1))+' de Resto']]}
+
+// ---- cena
+const box=$('view'),ren=new THREE.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(2,devicePixelRatio));box.prepend(ren.domElement);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(42,1,.5,2000);
+scene.add(new THREE.HemisphereLight('#dfe6ff','#2a2830',.85));const sun=new THREE.DirectionalLight('#fff3d8',.8);sun.position.set(60,110,40);scene.add(sun);
+let seed=5;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+function tex(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));const q=new THREE.CanvasTexture(c);q.magFilter=THREE.NearestFilter;return q}
+const slate=tex(16,16,x=>{for(let j=0;j<16;j++)for(let i=0;i<16;i++){const v=48+rnd()*12+(j%8===0?12:0)-(j%8===7||(i+(j>7?4:0))%8===7?20:0);x.fillStyle=`rgb(${v},${v},${v+7})`;x.fillRect(i,j,1,1)}});slate.wrapS=slate.wrapT=THREE.RepeatWrapping;
+const plank=tex(16,16,x=>{for(let j=0;j<16;j++)for(let i=0;i<16;i++){const v=(j%4===3?-26:0)+rnd()*14;x.fillStyle=`rgb(${118+v},${94+v},${64+v})`;x.fillRect(i,j,1,1)}});
+const web=tex(64,64,x=>{x.fillStyle='rgba(109,226,214,.10)';x.fillRect(0,0,64,64);for(let i=0;i<64;i++){x.fillStyle=rnd()<.9?CHALK:'transparent';x.fillRect(i,31,1,2);x.fillStyle=rnd()<.9?CHALK:'transparent';x.fillRect(31,i,2,1)}});web.wrapS=web.wrapT=THREE.RepeatWrapping;
+const cube=new THREE.BoxGeometry(1,1,1),M=new THREE.Matrix4(),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+/** Traço de giz: pixels de 1/8 de bloco. upto diz quanto dele já foi traçado. */
+class Stroke{constructor(pts,color=CHALK,s=.16){this.n=pts.length;this.m=new THREE.InstancedMesh(cube,new THREE.MeshBasicMaterial({color}),Math.max(1,this.n));
+  pts.forEach((p,i)=>{const k=s*(.8+rnd()*.5);M.makeScale(k,s*.4,k);M.setPosition(p[0],p[1],p[2]);this.m.setMatrixAt(i,M)});this.m.frustumCulled=false}
+ upto(f){this.m.count=Math.round(this.n*sat(f))}}
+const seg=(a,b,y,o)=>{const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])*7);for(let i=0;i<=n;i++)if(rnd()<.95)o.push([mix(a[0],b[0],i/n),y,mix(a[1],b[1],i/n)])};
+const ring=(c,r,y,o)=>{const n=Math.ceil(r*TAU*7);for(let i=0;i<n;i++)if(rnd()<.95)o.push([c[0]+r*Math.sin(i/n*TAU),y,c[1]-r*Math.cos(i/n*TAU)])};
+const poly=(c,n,r,y,o,rot=0)=>{for(let i=0;i<n;i++){const p=j=>[c[0]+r*Math.sin(rot+j/n*TAU),c[1]-r*Math.cos(rot+j/n*TAU)];seg(p(i),p(i+1),y,o)}};
+// relevo, só para dar escala
+const land=(x,z)=>{const d=Math.hypot(x,z),k=ease(sat((d-46)/50));return Math.round(k*(9*Math.sin(x*.043+1)*Math.cos(z*.037)+6*Math.sin(x*.021-z*.05)+4))};
+const terrain=(()=>{const S=4,N=74,m=new THREE.InstancedMesh(cube,new THREE.MeshLambertMaterial(),N*N),c=new THREE.Color();let i=0;
+ for(let a=0;a<N;a++)for(let b=0;b<N;b++){const x=(a-N/2+.5)*S,z=(b-N/2+.5)*S,h=land(x,z);M.makeScale(S,30,S);M.setPosition(x,h-15.02,z);m.setMatrixAt(i,M);c.set(h>9?'#7b7d84':h<-5?'#47668c':'#4f7446').multiplyScalar(.82+rnd()*.24);m.setColorAt(i++,c)}return m})();scene.add(terrain);
+const floor=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshLambertMaterial({map:slate}));scene.add(floor);
+let set=null,W=1,cy=0,tags=[];
+const shellMat=o=>new THREE.MeshBasicMaterial({map:web,transparent:true,opacity:o,side:THREE.DoubleSide,depthWrite:false});
+/** Superfície de revolução em dois setores opostos: um perfil simétrico fecha com meia-volta. */
+function revolve(p,f){const n=Math.max(2,Math.ceil(24*f)),pos=[],uv=[],ix=[],L=p.length;let len=[0];for(let i=1;i<L;i++)len[i]=len[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);
+ for(const s of[0,Math.PI]){const b=pos.length/3;for(let j=0;j<=n;j++){const a=s+Math.PI*f*j/n;p.forEach((q,i)=>{pos.push(q[0]*Math.cos(a),q[1],q[0]*Math.sin(a));uv.push(a/TAU*24,len[i]/len[L-1]*12)})}
+  for(let j=0;j<n;j++)for(let i=0;i<L-1;i++){const k=b+j*L+i;ix.push(k,k+1,k+L,k+1,k+L+1,k+L)}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);return g}
+function drop(o){o.traverse(m=>{m.geometry&&m.geometry!==cube&&m.geometry.dispose()});scene.remove(o)}
+const put=(g,geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);g.add(m);return m};
+const anchorMat=new THREE.MeshLambertMaterial({color:'#b48cf2',emissive:'#4a2f80'}),litMat=new THREE.MeshLambertMaterial({color:'#cfaeff',emissive:'#8a5fe0'});
+
+function build(){
+ if(set)drop(set.g);document.querySelectorAll('.tag').forEach(e=>e.remove());tags=[];seed=11;
+ const q=R[cur],g=new THREE.Group(),s={g};set=s;scene.add(g);
+ const F=q.small?v2:v2,edge=q.small?9:F+7;floor.scale.set(edge*2+1,1,edge*2+1);floor.position.y=-.49;floor.material.map.repeat.set(edge*2+1,edge*2+1);floor.material.map.needsUpdate=true;
+ terrain.visible=!q.drill;
+ // chão: figura grande e um círculo inteiro em cada canto
+ const y=.05,pts=[];ring([0,0],F,y,pts);if(!q.small)poly([0,0],q.n,F,y,pts);const small=[];
+ if(!q.small)for(let i=0;i<q.n;i++){const c=[F*Math.sin(i/q.n*TAU),-F*Math.cos(i/q.n*TAU)],bx=Math.round(c[0]),bz=Math.round(c[1]);
+  ring([bx,bz],4,y,small);poly([bx,bz],[3,4,5,4][i],3.4,y,small);
+  put(g,cube,anchorMat,bx,.5,bz);
+  const k=glyph(q.corners[i][0],4),tx=new THREE.CanvasTexture(k);tx.magFilter=THREE.NearestFilter;
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true}));sp.scale.set(k.width/16,k.height/16,1);sp.position.set(bx,3.4,bz);g.add(sp);
+  const e=document.createElement('span');e.className='tag';e.textContent=q.corners[i][1];box.append(e);tags.push([e,V3(bx,5.4,bz)])}
+ s.a=new Stroke(pts);s.b=new Stroke(small);g.add(s.a.m,s.b.m);s.core=put(g,cube,anchorMat,0,.5,0);
+ // perfil em pé, no plano do eixo
+ const cells=new Set(),up=[],drill=q.drill;let p;
+ if(drill){p=[];cy=3.5;for(let i=0;i<=20;i++){const a=i/20*TAU;p.push([4+BIT*Math.cos(a),BIT*Math.sin(a)])}}
+ else{p=profile();cy=-p[0][1]+2}
+ s.p=p;const full=drill?p:[...p,...p.slice().reverse().map(e=>[-e[0],e[1]])];
+ for(let i=1;i<full.length;i++){const a=full[i-1],b=full[i],n=Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])*7);for(let j=0;j<n;j++){const X=mix(a[0],b[0],j/n),Y=mix(a[1],b[1],j/n)+cy;cells.add(Math.round(X)+','+Math.round(Y-.5));up.push([X,Y,.56],[X,Y,-.56])}}
+ if(drill){for(let X=0;X<=5;X++)cells.add(X+',3');for(let X=.6;X<2.5;X+=.3)up.push([X,cy,.56],[X,cy,-.56])}
+ if(drill&&cur==='riemann')for(let Y=1;Y<7;Y++)cells.add('0,'+Y);
+ const cl=[...cells].map(e=>e.split(',').map(Number)).filter(e=>e[1]>=1);s.guide=new THREE.InstancedMesh(cube,new THREE.MeshLambertMaterial({map:plank}),cl.length);
+ cl.sort((a,b)=>a[1]-b[1]).forEach((e,i)=>{M.makeTranslation(e[0],e[1]+.5,0);s.guide.setMatrixAt(i,M)});s.guides=cl.length;s.up=new Stroke(up,CHALK,.2);
+ // o traço em pé é achatado para o lado de quem olha
+ up.forEach((e,i)=>{M.makeScale(.2,.2,.08);M.setPosition(...e);s.up.m.setMatrixAt(i,M)});g.add(s.guide,s.up.m);
+ if(drill){const k=glyph('passo'),tx=new THREE.CanvasTexture(k);tx.magFilter=THREE.NearestFilter;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true}));sp.scale.set(1.8,1.8,1);sp.position.set(...(cur==='riemann'?[0,7.6,0]:[2,5.4,0]));g.add(sp);s.sp=sp}
+ s.shell=new THREE.Mesh(new THREE.BufferGeometry(),shellMat(.8));s.ghost=new THREE.Mesh(drill?new THREE.BufferGeometry():revolve(p,1),shellMat(.22));s.ghost.position.y=cy;g.add(s.shell,s.ghost);
+ if(!drill){W=q.small?v2:Math.min(128,v1*v2)/v1;s.f=-1}
+ if(cur==='protecao'){
+  const RR=W*v1,o=[];for(let i=0;i<900;i++){const a=i/900*TAU;let r=RR;for(let k=0;k<4;k++)r=Math.sqrt(Math.max(0,RR*RR-land(r*Math.sin(a),r*Math.cos(a))**2));const x=r*Math.sin(a),z=r*Math.cos(a);o.push([x,land(x,z)+.6,z])}s.cut=new Stroke(o,TEAL,1.1);g.add(s.cut.m);
+  s.folk=[];for(let i=0;i<9;i++){const a=i*2.4+.6,foe=i>3,m=new THREE.Group(),c=foe?'#4c8a4a':'#e8b98f';put(m,cube,new THREE.MeshLambertMaterial({color:foe?'#2f4d7a':'#3aa3a0'}),0,1.1,0).scale.set(.9,1.4,.5);put(m,cube,new THREE.MeshLambertMaterial({color:c}),0,2.2,0).scale.set(.8,.8,.8);if(!foe)put(m,cube,new THREE.MeshBasicMaterial({color:TEAL,transparent:true,opacity:.35}),0,1.4,0).scale.set(1.5,3,1.2);m.scale.setScalar(2.6);g.add(m);s.folk.push([m,a,foe])}}
+ if(cur==='camara'){const h=(p[p.length-1][1]-p[0][1])*W,n=Math.floor(h+1e-6),col=['#c98a5a','#d9d3c4','#f0c65a','#4a4a52','#c0453b','#4d74c9','#6de2d6','#57a65a'];s.discs=[];
+  for(let i=0;i<n;i++){const Y=-h/2+i+.5,yy=Y/W;let w=0;for(let j=1;j<p.length;j++){const a=p[j-1],b=p[j];if((a[1]-yy)*(b[1]-yy)<=0&&a[1]!==b[1])w=mix(a[0],b[0],(yy-a[1])/(b[1]-a[1]))}
+   const m=put(g,new THREE.CylinderGeometry(w*W*.94,w*W*.94,.7,28),new THREE.MeshLambertMaterial({color:col[i%8]}),0,Y,0);s.discs.push([m,Y])}}
+ if(drill){const rch=reach();
+  if(cur==='arquimedes'){const b=v1/TAU,a0=start()/b,a1=rch/b,C=new (class extends THREE.Curve{getPoint(u){const a=Math.sqrt(mix(a0*a0,a1*a1,u));return V3(b*a*Math.cos(a-a0),1,b*a*Math.sin(a-a0))}})();
+   const len=Math.ceil((a1-a0)*9),mk=o=>{const m=new THREE.Mesh(new THREE.TubeGeometry(C,len,BIT,6),shellMat(o));g.add(m);return m};s.run=mk(.9);s.run.material.map=web;s.pre=mk(.16);s.hit=(x,y,z,u)=>{const r=Math.hypot(x,z),a=Math.sqrt(mix(a0*a0,a1*a1,u));return r<b*a+v1/2-(((Math.atan2(z,x)-(a-a0))%TAU+TAU)%TAU)/TAU*v1};s.tip=u=>C.getPoint(u)}
+  else{const n=v1*48,m=10,pos=[],uv=[],ix=[];for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){const a=i/48*TAU,r=1+(rch-1)*j/m;pos.push(r*Math.cos(a),-3-i/48*8,r*Math.sin(a));uv.push(a/TAU*24,j)}
+   for(let i=0;i<n;i++)for(let j=0;j<m;j++){const k=i*(m+1)+j;ix.push(k,k+1,k+m+1,k+1,k+m+2,k+m+1)}
+   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(ix);
+   s.run=new THREE.Mesh(geo,shellMat(.75));s.pre=new THREE.Mesh(geo.clone(),shellMat(.16));s.pre.geometry.setDrawRange(0,48*m*6);g.add(s.run,s.pre);
+   s.hit=(x,y,z,u)=>-3-y<u*v1*8-(((Math.atan2(z,x)-u*v1*TAU)%TAU+TAU)%TAU)/TAU*0-0;s.tip=u=>{const a=u*v1*TAU;return V3(rch*Math.cos(a),-3-u*v1*8,rch*Math.sin(a))}}
+  s.total=s.run.geometry.index.count;s.ores=[];const col=['#d8a07a','#f0c65a','#c0453b','#6de2d6','#4d74c9'];
+  for(let i=0;i<95;i++){const a=rnd()*TAU,r=mix(start()+3,rch,Math.sqrt(rnd())),yy=cur==='riemann'?-4-rnd()*(v1*8-2):1+(rnd()-.5)*4;const m=put(g,cube,new THREE.MeshLambertMaterial({color:col[i%5]}),r*Math.cos(a),yy,r*Math.sin(a));m.scale.setScalar(1.7);s.ores.push([m,m.position.clone()])}
+  s.bit=put(g,new THREE.SphereGeometry(2,8,6),new THREE.MeshBasicMaterial({color:TEAL}),0,0,0)}
+}
+
+let yaw=.7,pitch=.5,held=null,last=0;
+box.addEventListener('pointerdown',e=>{held=[e.clientX,e.clientY,yaw,pitch];box.setPointerCapture(e.pointerId)});
+box.addEventListener('pointermove',e=>{if(held){yaw=held[2]-(e.clientX-held[0])*.008;if(e.pointerType==='mouse')pitch=Math.max(.12,Math.min(1.35,held[3]+(e.clientY-held[1])*.006))}});
+for(const n of['pointerup','pointercancel'])box.addEventListener(n,()=>held=null);
+function draw(now){
+ const s=set,q=R[cur],k=i=>sat((t-AT[i])/(AT[i+1]-AT[i])),d=k(0),turn=ease(k(2)),grow=ease(k(3)),on=k(4),big=q.drill?ease(sat(grow*3)):grow;
+ s.a.upto(d*2.2);s.b.upto(d*2.2-.7);s.guide.count=Math.round(s.guides*sat(d*3-1.2));s.up.upto(d*3-2);
+ const lit=t>=AT[2];s.core.material=lit?litMat:anchorMat;
+ let far,ty;
+ if(q.drill){
+  s.shell.visible=turn>0&&grow<1;if(turn>0&&s.f!==turn){s.shell.geometry.dispose();s.shell.geometry=revolve(s.p,turn);s.f=turn}s.shell.position.y=cy;s.shell.material.opacity=.8*(1-big);
+  s.ghost.visible=false;s.pre.visible=t>=AT[1];const u=cur==='riemann'&&on?1:grow;s.run.visible=u>0;s.run.geometry.setDrawRange(0,Math.floor(s.total*u/3)*3);
+  s.bit.visible=u>0&&!on;s.bit.position.copy(s.tip(u));
+  for(const[m,p]of s.ores){const h=u>0&&s.hit(p.x,p.y,p.z,u);m.material.emissive.set(h?'#2a2412':'#000');const back=h?ease(sat(on*1.6-p.length()/reach()*.5)):0;m.position.copy(p).lerp(V3(0,1.5,0),back);m.scale.setScalar(h?mix(2.4,.4,back):1.5)}
+  far=mix(v2*3.1,reach()*2.5,Math.max(big,t>AT[1]&&t<AT[2]?ease(k(1)):t>=AT[2]&&t<AT[3]?1-turn:0));ty=cur==='riemann'?mix(2,-v1*4,big):2;
+ }else{
+  const g=mix(1,W,grow),y=mix(cy,q.small?Math.max(cy,-s.p[0][1]*W+3):.5,grow);
+  s.ghost.visible=t>=AT[1]&&t<AT[3];s.ghost.material.opacity=.3*ease(k(1))*(1-turn*.7);
+  s.shell.visible=turn>0;if(turn>0&&s.f!==turn){s.shell.geometry.dispose();s.shell.geometry=revolve(s.p,turn);s.f=turn}
+  s.shell.scale.setScalar(g*1.012);s.shell.position.y=y;s.shell.material.opacity=on?(cur==='camara'?.3:.42+.1*Math.sin(now/500)):mix(.85,.5,grow);
+  if(s.cut)s.cut.m.visible=grow>=1;
+  if(s.folk){const RR=W*v1;s.folk.forEach(([m,a,foe],i)=>{let r=foe?RR+2+Math.abs(Math.sin(now/900+i*1.3))*RR*.16:RR*(.42+.1*i);m.visible=grow>.6;const x=r*Math.sin(a),z=r*Math.cos(a);m.position.set(x,land(x,z),z);m.rotation.y=a+(foe?Math.PI:0);m.scale.setScalar(Math.max(1.4,RR/36))})}
+  if(s.discs)s.discs.forEach(([m,Y],i)=>{m.visible=on*1.8>i/s.discs.length;m.position.y=y+Y});
+  const top=-s.p[0][1];far=q.small?mix(top*5+8,top*W*4.2+6,grow):mix(v2*3.3,W*v1*2.7,grow);ty=q.small?y*.8:mix(v1*.8,W*v1*.12,grow)}
+ const w=box.clientWidth,h=box.clientHeight;if(ren.domElement.width!==Math.floor(w*ren.getPixelRatio())||ren.domElement.height!==Math.floor(h*ren.getPixelRatio())){ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+ far*=Math.max(1,1.25/cam.aspect);
+ const flat=q.drill?Math.max(pitch,.62):pitch;cam.position.set(far*Math.sin(yaw)*Math.cos(flat),ty+far*Math.sin(flat),far*Math.cos(yaw)*Math.cos(flat));cam.lookAt(0,ty,0);
+ scene.background=scene.background||new THREE.Color('#101014');ren.render(scene,cam);
+ for(const[e,p]of tags){const v=p.clone().project(cam),see=grow<.12&&d>.5&&!(q.drill&&t>AT[1]&&t<AT[3]);e.style.visibility=see?'visible':'hidden';e.style.transform=`translate(${(v.x+1)/2*w}px,${(1-v.y)/2*h}px) translate(-50%,-100%)`}
+}
+let was=-1;
+function words(){const p=Math.min(4,AT.findIndex((a,i)=>t<AT[i+1]||i===4));if(p===was)return;was=p;$('say').textContent=R[cur].say[p];document.querySelectorAll('#phases button').forEach((b,i)=>b.setAttribute('aria-pressed',i===p))}
+function tick(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(playing){t+=dt/17;if(t>=1){t=1;playing=false;label()}if(!held)yaw+=dt*.07}words();draw(now);if(!window.STILL)requestAnimationFrame(tick)}
+const label=()=>$('play').textContent=playing?'Pausar':t>=1?'De novo':'Continuar';
+function fill(){const q=R[cur];$('o1').textContent=v1;$('o2').textContent=v2;$('facts').innerHTML=facts().map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');$('shape').textContent='Forma: '+SH[shape];$('shape').hidden=cur!=='camara'}
+function choose(k,keep){cur=k;const q=R[k];[[1,q.r1],[2,q.r2]].forEach(([i,a])=>{const e=$('r'+i);e.min=a[1];e.max=a[2];e.step=a[3];e.value=a[4];$('n'+i).textContent=a[0]});v1=q.r1[4];v2=q.r2[4];
+ $('ch').textContent=k==='camara'?'O Nexus, e o canto que a Câmara ocupa':'Uma magia inteira em cada canto';$('cp').textContent=q.cp;$('corners').replaceChildren(...q.corners.map(([g,a,b])=>{const li=document.createElement('li'),d=document.createElement('div');d.innerHTML=`<b>${a}.</b> <span>${b}</span>`;li.append(glyph(g,4),d);return li}));
+ document.querySelectorAll('#pick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));was=-1;if(!keep){t=0;playing=!matchMedia('(prefers-reduced-motion:reduce)').matches;if(!playing)t=.16}fill();build();label()}
+$('pick').innerHTML=Object.entries(R).map(([k,q])=>`<button data-k="${k}">${q.name}</button>`).join('');$('pick').onclick=e=>{const b=e.target.closest('button');b&&choose(b.dataset.k)};
+$('phases').innerHTML=PH.map(p=>`<button>${p}</button>`).join('');[...$('phases').children].forEach((b,i)=>b.onclick=()=>{t=i===4?1:mix(AT[i],AT[i+1],i===0?.99:.7);playing=false;label()});
+$('play').onclick=()=>{if(t>=1)t=0;playing=!playing;label()};$('shape').onclick=()=>{shape=(shape+1)%3;fill();build()};
+$('r1').oninput=e=>{v1=+e.target.value;fill();build()};$('r2').oninput=e=>{v2=+e.target.value;fill();build()};
+window.proto={go(k,x,a,b,sh){choose(k);if(a)v1=a;if(b)v2=b;if(sh!=null)shape=sh;fill();build();t=x;playing=false;words();draw(1000)}};
+choose('protecao');requestAnimationFrame(tick);
+
+// ---- a linguagem: uma lista de contas passa por cada figura
+const ORE=[['Ferro','#d8a07a'],['Pedra','#8a8a92'],['Ouro','#f0c65a'],['Cobre','#c96f4a'],['Terra','#7a5a3e'],['Redstone','#c0453b']],MIN=[1,0,1,1,0,1];
+let have=[3,8,1,6,5,2],goal=8;
+const S=(b)=>`<svg viewBox="0 0 200 104" fill="none" stroke="${CHALK}" stroke-width="3">${b}</svg>`;
+const dot=(x,y,c=CHALK,r=6)=>`<rect x="${x-r}" y="${y-r}" width="${r*2}" height="${r*2}" fill="${c}" stroke="none"/>`;
+const FIG={
+ lista:S(`<path d="M10 52H190"/>${[34,78,122,166].map(x=>dot(x,52)).join('')}`),
+ peneira:S(`<path d="M10 52H190"/><circle cx="104" cy="52" r="34"/>${dot(40,52)}${dot(92,52,TEAL)}${dot(118,52,TEAL)}${dot(172,52,TEAL)}<path d="M62 86V100" stroke-dasharray="5 5"/>${dot(62,94,'#77726a',5)}`),
+ cada:S(`<path d="M10 82H190"/><circle cx="92" cy="52" r="28"/><path d="M92 24 67 66H117Z"/><path d="M128 40a42 42 0 0 1 8 26l-8-7M136 66l7-9" stroke="${TEAL}"/>${dot(34,82,TEAL)}${dot(92,82)}${dot(150,82)}`),
+ enrolar:S(`<path d="M190 92H100A40 40 0 0 1 100 12A32 32 0 0 1 100 76A24 24 0 0 1 100 28A16 16 0 0 1 100 60"/>${dot(100,50,TEAL,7)}${dot(176,92)}${dot(142,92)}`),
+ corta:S(`<path d="M10 52H190"/><path d="M62 14V90" stroke="${TEAL}"/><path d="M62 38h14v14" stroke="${TEAL}"/>${dot(36,52,TEAL)}${[96,132,168].map(x=>dot(x,52)).join('')}`)};
+const bead=(i,v,c='')=>`<div class="bead ${c}"><svg width="28" height="28" shape-rendering="crispEdges"><rect width="28" height="28" fill="#5b5b64"/><path fill="${ORE[i][1]}" d="M4 4h8v4h4v4H8V8H4zM16 14h8v8h-4v-4h-4zM6 18h6v6H6z"/></svg><b>${v}</b></div>`,plain=v=>`<div class="bead res"><b style="font-size:34px;line-height:50px">${v}</b></div>`;
+function lang(){
+ const keep=have.map((_,i)=>i).filter(i=>MIN[i]),miss=keep.map(i=>[i,goal-have[i]]).map(([i,x])=>[i,Math.max(0,x)]),most=miss.reduce((a,[,x])=>Math.max(a,x),0),first=miss[0];
+ const rows=[
+  [FIG.lista,have.map((v,i)=>bead(i,v).replace('<div class="bead ','<button aria-label="'+ORE[i][0]+', '+v+' pontos" data-i="'+i+'" class="bead ').replace(/<\/div>$/,'</button>')).join(''),`<b>Lista.</b> O que a rede tem de cada coisa. Uma linha, com uma conta para cada item.`],
+  [FIG.peneira,have.map((v,i)=>bead(i,v,MIN[i]?'':'out')).join(''),`<b>Peneira</b> (filter). A linha atravessa um Juízo. Só segue a conta que cai na região marcada: aqui, os minérios.`],
+  [FIG.cada,miss.map(([i,v])=>bead(i,v)).join(''),`<b>Cada um</b> (map). Um círculo rola pela linha e age em cada conta que toca. Este tira o que há de uma meta de ${goal} e deixa o que falta. <button id="goal" style="margin-top:8px">Meta: ${goal}</button>`],
+  [FIG.enrolar,plain(most),`<b>Enrolar</b> (fold). A linha se enrola até o meio e vira um valor só. Aqui fica o maior. Esse valor pode ligar um Sinal ou mandar em outro ritual.`],
+  [FIG.corta,bead(first[0],first[1],'res')+'<span style="width:14px"></span>'+miss.slice(1).map(([i,v])=>bead(i,v)).join(''),`<b>Primeiro e resto</b> (head, tail). O esquadro corta a linha depois da primeira conta. Uma lista vazia dá o valor de costume, e nunca um erro.`]];
+ $('ops').innerHTML=rows.map(r=>`<div class="op">${r[0]}<div class="beads">${r[1]}</div><p>${r[2]}</p></div>`).join('');
+ $('code').innerHTML=`A mesma conta em uma linha: <i>enrolar</i> maior 0 (<i>cada</i> (faltam ${goal}) (<i>peneira</i> minério estoque)) = <b>${most}</b>. “Faltam” pede dois valores, a meta e o que há. Com a meta já desenhada, sobra um vão, e o vão é o que a roda preenche em cada conta. Isso é aplicação parcial.`}
+$('ops').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.i;if(id!=null)have[id]=(have[id]+1)%9;else goal=goal>=8?4:goal+1;lang();(id!=null?document.querySelector(`#ops [data-i="${id}"]`):$('goal')).focus()};
+lang();
+}
+</script></body></html>

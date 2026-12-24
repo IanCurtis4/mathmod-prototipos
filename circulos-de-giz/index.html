@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Círculos de giz</title>
+<meta name="description" content="Protótipo interativo das magias desenhadas com giz no chão, do MathMod.">
+<link rel="stylesheet" href="../fontes/fontes.css">
+<style>
+:root{color-scheme:dark;--bg:#17171c;--slab:#23232a;--edge:#3b3a45;--ink:#f2e9d8;--soft:#b9b0a0;--teal:#6de2d6;--gem:#b48cf2}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Jersey 15","Atkinson Hyperlegible",sans-serif;font-weight:400;font-variant-ligatures:none;letter-spacing:.01em;line-height:1.02;margin:0;text-wrap:balance}
+h1{font-size:clamp(44px,6vw,64px)}h2{font-size:clamp(34px,4.2vw,46px)}h3{font-size:27px}
+p{margin:0;max-width:66ch}
+.band{padding-block:clamp(26px,4vw,56px);padding-inline:max(16px,calc(50vw - 610px))}
+.slab{background:var(--slab)}
+.top{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated}
+.read{display:grid;gap:18px;align-content:start}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-size:16px;min-height:44px;padding:6px 14px;color:var(--ink);background:transparent;border:2px solid var(--edge);border-radius:0;cursor:pointer}
+button:hover{border-color:var(--soft)}button:focus-visible{outline:3px solid var(--gem);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:#17171c;border-color:var(--ink)}
+.go{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.go .main{background:var(--teal);border-color:var(--teal);color:#0d2321;font-weight:700}
+.say{font-size:clamp(21px,2.3vw,26px);line-height:1.42;min-height:4.3em}
+.say span{color:var(--soft);transition:color .2s}.say.all span{color:var(--ink)}.say span.on{color:#0d2321;background:var(--teal);box-shadow:0 0 0 4px var(--teal)}
+.why{min-height:3.2em;color:var(--soft)}
+.math{display:flex;flex-wrap:wrap;align-items:center;gap:8px 9px;padding:14px;background:#101014;border:2px solid var(--edge);min-height:84px}
+.math i{display:inline-flex;align-items:center;font-style:normal;padding:4px;border-bottom:3px solid transparent}
+.math i.on{border-color:var(--teal)}.math img{image-rendering:pixelated;display:block}.math b{font-size:20px}
+.rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(18px,2.4vw,34px);margin-top:24px}
+.rules h3{margin-bottom:8px;color:var(--teal)}
+.dict{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px clamp(16px,2.2vw,30px);margin-top:26px}
+.dict canvas{margin-bottom:12px}.dict p{font-size:16px;line-height:1.45}.dict h3{margin-bottom:4px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,40px);margin-top:24px}
+.two canvas{margin-bottom:14px}.two h3{margin-bottom:6px}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.4vw,34px);margin-top:30px;padding-top:26px;border-top:2px solid var(--edge)}
+.tools h3{color:var(--teal);margin-bottom:6px}
+.open{display:grid;gap:14px;margin:22px 0 0;padding:0;list-style:none}.open li{max-width:76ch}.open b{color:var(--teal)}
+@media(max-width:860px){.rules,.dict{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.top,.two,.tools{grid-template-columns:minmax(0,1fr)}.rules{grid-template-columns:minmax(0,1fr)}.say{min-height:5.6em}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.volta{display:block;padding:14px max(16px,calc(50vw - 610px)) 0;color:var(--teal)}
+</style></head><body>
+<a class="volta" href="../index.html">Todos os protótipos</a>
+
+<section class="band">
+ <div class="top">
+  <canvas id="floor" role="img" aria-label="Círculo de giz no chão, visto de cima"></canvas>
+  <div class="read">
+   <h1>Círculos de giz</h1>
+   <div class="pick" id="pick"></div>
+   <p class="say all" id="say"></p>
+   <p class="why" id="why"></p>
+   <div class="math" id="math" aria-label="A mesma magia na tela de fórmula"></div>
+   <div class="go"><button id="play" class="main">Ler o círculo</button><button id="back">Anterior</button><button id="next">Próximo</button></div>
+  </div>
+ </div>
+</section>
+
+<section class="band slab">
+ <h2>Como ler</h2>
+ <div class="rules">
+  <div><h3>De fora para dentro</h3><p>Primeiro o círculo, depois a moldura, por último a figura com símbolos. Quem sabe essa ordem lê a frase inteira.</p></div>
+  <div><h3>Siga o traço</h3><p>Em cada figura, comece no vértice com dois anéis e ande no sentido horário. Cada vértice responde uma pergunta.</p></div>
+  <div><h3>Figura no lugar de símbolo</h3><p>Onde cabe um símbolo cabe uma figura menor. A conta começa por ela, como em um parêntese.</p></div>
+  <div><h3>Pontos dizem quanto</h3><p>Até oito pontos em volta de um símbolo. Cada um vale um oitavo do máximo permitido.</p></div>
+ </div>
+</section>
+
+<section class="band">
+ <h2>O que cada figura diz</h2>
+ <p style="margin-top:12px">Quem empurra precisa de três respostas, e o triângulo tem três vértices. O número de vértices é o número de perguntas.</p>
+ <div class="dict" id="dict"></div>
+ <p style="margin-top:28px">Pela minha leitura, 33 dos 34 teoremas prontos cabem em linha, triângulo, quadrado e pentágono. Falta o Projétil de Cavalieri, que constrói um objeto.</p>
+</section>
+
+<section class="band slab">
+ <h2>Como desenhar no chão</h2>
+ <div class="two">
+  <div><canvas id="exact" role="img" aria-label="A Varredura da figura com traço exato"></canvas><h3>Com régua, compasso e esquadro</h3><p>O traço é exato, com o mesmo pixel das texturas do jogo. Cada figura é uma peça separada, então elas podem se tocar e se cruzar.</p></div>
+  <div><canvas id="grid" role="img" aria-label="A mesma figura riscada bloco a bloco"></canvas><h3>Bloco a bloco, como está hoje</h3><p>O mesmo desenho, no mesmo tamanho. As figuras se encostam, viram uma linha só e a Âncora não consegue ler.</p></div>
+ </div>
+ <div class="tools">
+  <div><h3>Régua</h3><p>Marque dois pontos e ela traça a linha entre eles.</p></div>
+  <div><h3>Compasso</h3><p>Marque o centro e um ponto, e ele traça o círculo.</p></div>
+  <div><h3>Esquadro</h3><p>Marque uma linha e um ponto, e ele traça a perpendicular.</p></div>
+ </div>
+ <p style="margin-top:22px">Pontos novos só nascem onde dois traços se cruzam, como na geometria de verdade. Para não cansar, uma figura já construída uma vez fica aprendida, e o compasso passa a traçá-la de uma vez.</p>
+</section>
+
+<section class="band">
+ <h2>O que isso muda no que está pronto</h2>
+ <ul class="open">
+  <li><b>Sete cantos deixam de valer.</b> Um heptágono regular não se constrói com régua e compasso. Nove e onze também não.</li>
+  <li><b>A Varredura da figura continua.</b> O hexágono vazio em volta já faz hoje o que esta linguagem chama de moldura.</li>
+  <li><b>O traço bloco a bloco vira fio.</b> Ele leva a magia até um lugar: com redstone, dispara a Âncora quando alguém pisa.</li>
+  <li><b>“Eu” no chão é quem toca na Âncora ou pisa no gatilho.</b> Hoje uma Âncora não conhece ninguém, então isso precisa ser criado.</li>
+ </ul>
+</section>
+
+<script>
+{
+const IMG=["self", "group", "gaze", "up", "ore", "flag", "time", "anchor", "draught", "lens", "salt", "accumulate", "becomes", "change", "count", "each", "gather", "impulse", "join", "place", "split", "step", "turn_0", "turn_2", "up_to", "wave"];
+const pics={},$=i=>document.getElementById(i),TAU=Math.PI*2,N=-Math.PI/2;
+const CHALK=['#f2e9d8','#e9e0ce','#ded4c0','#f2e9d8'],LIT=['#6de2d6','#8ff0e6','#58cfc3','#6de2d6'],DIM=['#77726a','#6c675f','#827c72','#77726a'];
+const at=(c,r,a)=>[c[0]+r*Math.cos(a),c[1]+r*Math.sin(a)];
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+let seed=1;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+
+// ---- as peças: círculo, figura, símbolo
+const circle=(id,r,c=[0,0])=>({t:'c',id,r,c});
+/** n vértices ligados de k em k. gap: raio livre em volta de cada vértice. */
+const poly=(id,n,r,o={})=>({t:'p',id,n,r,k:1,rot:N,c:[0,0],gap:0,...o});
+const sym=(id,img,pos,o={})=>({t:'s',id,img,pos,dots:0,ring:1,...o});
+const vs=(n,r,i,rot=N,c=[0,0])=>at(c,r,rot+i*TAU/n);
+
+const SPELLS={
+ varredura:{name:'Varredura da figura',size:13,draw:[
+   circle('c',5.9),poly('h',6,5.9),
+   poly('t',3,3.7,{gap:1.02}),sym('v0','group',vs(3,3.7,0),{start:1}),sym('v1','step',vs(3,3.7,1)),sym('v2','impulse',vs(3,3.7,2),{dots:7}),sym('a','anchor',[0,0],{ring:0})],
+  steps:[
+   {on:['c'],seg:'Até seis blocos daqui,',why:'O círculo de fora diz até onde a magia vai. O centro é a Âncora.'},
+   {on:['h'],seg:'com giro de 1/6 de volta,',why:'Uma figura vazia em volta é uma moldura. O hexágono dá passos de 1/6 de volta.'},
+   {on:['t'],seg:'empurra',why:'O triângulo empurra. Ele faz três perguntas: quem, para onde, quanto.'},
+   {on:['v0'],seg:'as criaturas,',why:'Quem. Este é o vértice com dois anéis, então a leitura começa aqui.'},
+   {on:['v1'],seg:'um canto depois do norte,',why:'Para onde. O símbolo é o passo: anda um canto na moldura, a partir do norte.'},
+   {on:['v2'],seg:'com 7/8 da força.',why:'Quanto. São sete dos oito pontos.'}],
+  math:[['change',2],['impulse',2],['group',3],['up_to',0],['=6',0],['becomes',2],['step',4],['=1/6',1],['=0,88',5]]},
+ pulo:{name:'Pulo',size:11,draw:[
+   poly('t',3,3.8,{gap:1.02,c:[0,.7]}),sym('v0','self',vs(3,3.8,0,N,[0,.7]),{start:1}),sym('v1','up',vs(3,3.8,1,N,[0,.7])),sym('v2','impulse',vs(3,3.8,2,N,[0,.7]),{dots:2}),sym('a','anchor',[0,.7],{ring:0})],
+  steps:[
+   {on:['t'],seg:'Empurra',why:'O triângulo empurra. Quem, para onde, quanto.'},
+   {on:['v0'],seg:'a mim,',why:'Quem. No chão, “eu” é quem toca na Âncora.'},
+   {on:['v1'],seg:'para cima,',why:'Para onde.'},
+   {on:['v2'],seg:'com 2/8 da força.',why:'Quanto. Dois dos oito pontos.'}],
+  math:[['change',0],['impulse',0],['self',1],['becomes',0],['up',2],['=0,38',3]]},
+ salto:{name:'Salto vetorial',size:13,draw:[
+   poly('t',3,4.6,{gap:1.02}),poly('u',3,4.6,{gap:1.02,rot:-N}),
+   sym('v0','self',vs(3,4.6,0),{start:1}),sym('v1','gaze',vs(3,4.6,1)),sym('v2','impulse',vs(3,4.6,2),{dots:3}),
+   sym('w0','self',vs(3,4.6,0,-N),{start:1}),sym('w1','up',vs(3,4.6,1,-N)),sym('w2','impulse',vs(3,4.6,2,-N),{dots:2}),sym('a','anchor',[0,0],{ring:0})],
+  steps:[
+   {on:['t'],seg:'Empurra',why:'Dois triângulos cruzados formam um hexagrama. São duas frases ao mesmo tempo.'},
+   {on:['v0'],seg:'a mim,',why:'O primeiro triângulo começa no norte.'},
+   {on:['v1','v2'],seg:'para onde olho, com 3/8 da força,',why:'Para onde e quanto.'},
+   {on:['u'],seg:'e empurra',why:'O segundo triângulo começa no outro vértice com dois anéis.'},
+   {on:['w0'],seg:'a mim,',why:'Quem.'},
+   {on:['w1','w2'],seg:'para cima, com 2/8.',why:'Os dois empurrões se somam, e isso é um salto em arco.'}],
+  math:[['change',0],['impulse',0],['self',1],['becomes',0],['gaze',2],['=0,56',2],['join',3],['up',5],['=0,38',5]]},
+ manto:{name:'Manto alquímico',size:14,draw:[
+   poly('q',4,5.2,{gap:1.02}),poly('r',4,5.2,{gap:1.02,rot:N+Math.PI/4}),
+   sym('q0','self',vs(4,5.2,0),{start:1}),sym('q1','draught',vs(4,5.2,1)),sym('q2','impulse',vs(4,5.2,2),{img:'',dots:8}),sym('q3','time',vs(4,5.2,3),{dots:3}),
+   sym('r0','self',vs(4,5.2,0,N+Math.PI/4),{start:1}),sym('r1','lens',vs(4,5.2,1,N+Math.PI/4)),sym('r2','impulse',vs(4,5.2,2,N+Math.PI/4),{img:'',dots:4}),sym('r3','time',vs(4,5.2,3,N+Math.PI/4),{dots:8}),sym('a','anchor',[0,0],{ring:0})],
+  steps:[
+   {on:['q'],seg:'Mantém',why:'O quadrado mantém um estado. Quem, o quê, quanto, por quanto tempo.'},
+   {on:['q0'],seg:'em mim',why:'Quem.'},
+   {on:['q1','q2'],seg:'a velocidade, no nível mais alto,',why:'O quê é o próprio reagente, a poção mercurial. Os oito pontos são o nível II.'},
+   {on:['q3'],seg:'por 22 segundos,',why:'Por quanto tempo. 3/8 de um minuto.'},
+   {on:['r'],seg:'e mantém',why:'Dois quadrados cruzados formam um octagrama. Os dois estados valem juntos.'},
+   {on:['r0','r1','r2'],seg:'em mim a visão noturna, no nível I,',why:'O reagente é a lente noctiluzente. Quatro pontos são o nível I.'},
+   {on:['r3'],seg:'por um minuto.',why:'Oito de oito pontos.'}],
+  math:[['change',0],['self',1],['becomes',0],['draught',2],['=II',2],['time',3],['=22 s',3],['join',4],['lens',5],['=I',5],['time',6],['=60 s',6]]},
+ minerio:{name:'Centroide mineral',size:13,draw:[
+   circle('c',5.9),poly('p',5,4.2,{gap:1.02}),
+   sym('v0','ore',vs(5,4.2,0),{start:1}),sym('v1','place',vs(5,4.2,1)),sym('v2','split',vs(5,4.2,2)),sym('v3','count',vs(5,4.2,3),{dots:8}),sym('v4','',vs(5,4.2,4)),sym('m','flag',[0,0],{})],
+  steps:[
+   {on:['c'],seg:'Até cinco blocos daqui,',why:'O círculo de fora.'},
+   {on:['p'],seg:'mede',why:'O pentágono mede. O quê, qual medida, como juntar, até quantos, vezes quanto.'},
+   {on:['v0','v1'],seg:'o lugar de cada minério,',why:'O quê e qual medida.'},
+   {on:['v2'],seg:'tira a média',why:'Como juntar. Partir pelo total dá a média.'},
+   {on:['v3','v4'],seg:'de até 64 blocos,',why:'Até quantos. O último vértice está vazio, então vale o padrão: vezes um.'},
+   {on:['m'],seg:'e marca esse lugar.',why:'O centro do pentágono diz no que a medida vira. Aqui, uma marca.'}],
+  math:[['flag',5],['becomes',5],['gather',3],['each',2],['ore',2],['up_to',0],['=5',0],['split',3],['count',4],['up_to',4],['=64',4]]},
+ quadratura:{name:'Salto por quadratura',size:15,draw:[
+   poly('t',3,5.1,{gap:[1.02,1.02,2.5],c:[.4,-.4]}),sym('v0','self',vs(3,5.1,0,N,[.4,-.4]),{start:1}),sym('v1','up',vs(3,5.1,1,N,[.4,-.4])),
+   circle('fim',2.5,vs(3,5.1,2,N,[.4,-.4])),circle('ini',1.15,vs(3,5.1,2,N,[.4,-.4])),sym('f','wave',vs(3,5.1,2,N,[.4,-.4]),{ring:0,dots:4,R:13}),
+   sym('d0','turn_0',at(vs(3,5.1,2,N,[.4,-.4]),1.72,.5),{ring:0,bare:1}),sym('d1','turn_2',at(vs(3,5.1,2,N,[.4,-.4]),2.5,2.2),{ring:0,bare:1}),sym('a','anchor',[.4,-.4],{ring:0})],
+  steps:[
+   {on:['t'],seg:'Empurra',why:'O triângulo de sempre. Quem, para onde, quanto.'},
+   {on:['v0'],seg:'a mim,',why:'Quem.'},
+   {on:['v1'],seg:'para cima,',why:'Para onde.'},
+   {on:['f'],seg:'com metade de uma onda acumulada',why:'No lugar do “quanto” há outra figura, e a conta começa por ela. Quatro dos oito pontos são a metade.'},
+   {on:['ini','d0'],seg:'do começo da volta',why:'O círculo inscrito é o início.'},
+   {on:['fim','d1'],seg:'até um quarto dela.',why:'O círculo circunscrito é o fim. São os dois limites do acumular da fórmula.'}],
+  math:[['change',0],['impulse',0],['self',1],['becomes',0],['up',2],['=0,5',3],['~',[3,4,5]],['wave',3]]}
+};
+
+const DICT=[
+ {h:'Linha',p:'Leva. Quem, até onde. É o teorema Blink.',size:8,draw:[poly('x',2,2.1,{gap:.95,rot:Math.PI}),sym('a','self',[-2.1,0],{start:1}),sym('b','gaze',[2.1,0],{dots:6})]},
+ {h:'Triângulo',p:'Empurra. Quem, para onde, quanto.',size:8,draw:[poly('x',3,2.3,{gap:.95,c:[0,.5]}),sym('a','self',vs(3,2.3,0,N,[0,.5]),{start:1}),sym('b','up',vs(3,2.3,1,N,[0,.5])),sym('c','impulse',vs(3,2.3,2,N,[0,.5]),{dots:3})]},
+ {h:'Quadrado',p:'Mantém um estado. Quem, o quê, quanto, por quanto tempo.',size:8,draw:[poly('x',4,2.45,{gap:.95}),sym('a','self',vs(4,2.45,0),{start:1}),sym('b','salt',vs(4,2.45,1)),sym('c','',vs(4,2.45,2),{dots:6}),sym('d','time',vs(4,2.45,3),{dots:4})]},
+ {h:'Pentágono',p:'Mede. O quê, qual medida, como juntar, até quantos, vezes quanto. O centro diz no que vira.',size:8,draw:[poly('x',5,2.45,{gap:.8}),...[['ore',1],['place'],['split'],['count'],['']].map((a,i)=>sym('s'+i,a[0],vs(5,2.45,i),{start:a[1],small:1})),sym('m','flag',[0,0],{ring:0})]},
+ {h:'Círculo de fora, círculo de dentro',p:'O de fora diz até onde. O de dentro diz a partir de onde. Vale para o espaço e para um cálculo.',size:7,draw:[circle('o',3),circle('i',1.5),sym('a','anchor',[0,0],{ring:0})]},
+ {h:'Figuras iguais cruzadas',p:'Cada uma é uma frase inteira, e as duas se somam. Assim nascem as estrelas de 6, 8 e 10 pontas.',size:7,draw:[poly('x',3,2.9),poly('y',3,2.9,{rot:-N}),sym('a','anchor',[0,0],{ring:0})]},
+ {h:'Figura vazia em volta',p:'É uma moldura e gira a direção. O hexágono gira 1/6 de volta. A estrela de um traço só pula cantos: o pentagrama gira 2/5.',size:7,draw:[poly('x',5,2.9,{k:2}),circle('c',2.9),sym('a','anchor',[0,0],{ring:0})]},
+ {h:'Vértice vazio',p:'Vale o padrão daquela pergunta. Serve para desenhar menos quando o padrão já basta.',size:8,draw:[poly('x',4,2.45,{gap:.95}),sym('a','self',vs(4,2.45,0),{start:1}),sym('b','lens',vs(4,2.45,1)),sym('c','',vs(4,2.45,2)),sym('d','',vs(4,2.45,3))]}
+];
+
+// ---- desenho: 16 pixels por bloco, como as texturas do jogo
+function lines(e){ // cada figura vira uma lista de trechos
+  if(e.t==='c')return[{arc:e.r,c:e.c}];
+  if(e.t!=='p')return[];
+  const out=[],g=gcd(e.n,e.k);
+  for(let s=0;s<g;s++)for(let i=0;i<(e.n===2?1:e.n/g);i++){
+    const a=(s+i*e.k)%e.n,b=(a+e.k)%e.n,A=vs(e.n,e.r,a,e.rot,e.c),B=vs(e.n,e.r,b,e.rot,e.c),L=Math.hypot(B[0]-A[0],B[1]-A[1]);
+    const ga=Array.isArray(e.gap)?e.gap[a]:e.gap,gb=Array.isArray(e.gap)?e.gap[b]:e.gap,at=f=>[A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f];
+    out.push({a:at(ga/L),b:at(1-gb/L)});
+  }
+  return out;
+}
+const sample=(q,f)=>q.arc?at(q.c,q.arc,N+f*TAU):[q.a[0]+(q.b[0]-q.a[0])*f,q.a[1]+(q.b[1]-q.a[1])*f];
+const length=q=>q.arc?q.arc*TAU:Math.hypot(q.b[0]-q.a[0],q.b[1]-q.a[1]);
+function stroke(x,q,S,pal,upto=1,w=2){
+  const n=Math.ceil(length(q)*24),o=S*8;
+  for(let i=0;i<=n*upto;i++){const p=sample(q,i/n);x.fillStyle=pal[(rnd()*pal.length)|0];
+    if(rnd()<.94)x.fillRect(Math.round(o+p[0]*16-w/2),Math.round(o+p[1]*16-w/2),w,w)}
+}
+function floor(x,S){
+  const w=S*16;x.fillStyle='#26262b';x.fillRect(0,0,w,w);
+  for(let j=0;j<S*2;j++)for(let i=0;i<S*2;i++){const v=rnd()*9|0;
+    x.fillStyle=`rgb(${50+v},${50+v},${57+v})`;x.fillRect(i*8,j*8,7,7);
+    x.fillStyle=`rgb(${60+v},${60+v},${68+v})`;x.fillRect(i*8,j*8,7,1);
+    if(rnd()<.5){x.fillStyle='#2f2f36';x.fillRect(i*8+(rnd()*5|0),j*8+2+(rnd()*4|0),2,1)}}
+}
+const tint=(p,c)=>{const k=document.createElement('canvas');k.width=p.width;k.height=p.height;const y=k.getContext('2d');y.drawImage(p,0,0);y.globalCompositeOperation='source-atop';y.fillStyle=c;y.fillRect(0,0,p.width,p.height);return k};
+function symbol(x,e,S,state){
+  const o=S*8,cx=o+e.pos[0]*16,cy=o+e.pos[1]*16,pal=state==='on'?LIT:state==='off'?DIM:CHALK,r=e.small?.72:.88;
+  if(e.ring){for(let a=0;a<TAU;a+=.02)for(const R of e.start?[r*16,r*16+4]:[r*16]){x.fillStyle=pal[(rnd()*4)|0];x.fillRect(Math.round(cx+Math.cos(a)*R-.5),Math.round(cy+Math.sin(a)*R-.5),1,1)}}
+  if(e.bare){x.fillStyle='#2a2a30';x.beginPath();x.arc(cx,cy,8,0,TAU);x.fill()}
+  const p=pics[e.img];
+  if(p){x.globalAlpha=state==='off'?.4:1;x.drawImage(p,Math.round(cx-p.width/2),Math.round(cy-p.height/2));x.globalAlpha=1}
+  if(e.dots)for(let i=0;i<8;i++){const a=N+(i+.5)*TAU/8,R=e.R||11;
+    x.fillStyle=i<e.dots?(state==='off'?'#3b6f6a':'#6de2d6'):'#55525a';x.fillRect(Math.round(cx+Math.cos(a)*R-1),Math.round(cy+Math.sin(a)*R-1),2,2)}
+}
+/** on: ids acesos, ou null para o círculo todo. */
+function paint(cv,S,draw,on=null,upto=1){
+  cv.width=cv.height=S*16;const x=cv.getContext('2d');x.imageSmoothingEnabled=false;seed=7;floor(x,S);
+  const st=e=>!on?'':on.includes(e.id)?'on':'off';
+  for(const pass of['off','','on'])for(const e of draw)if(e.t!=='s'&&st(e)===pass){
+    const pal=pass==='on'?LIT:pass==='off'?DIM:CHALK,ls=lines(e);
+    if(pass==='on'&&upto<1)ls.forEach(q=>stroke(x,q,S,DIM));
+    const done=upto*ls.length;ls.forEach((q,i)=>stroke(x,q,S,pal,pass==='on'?Math.max(0,Math.min(1,done-i)):1))}
+  draw.forEach(e=>e.t==='s'&&symbol(x,e,S,e.id==='a'&&e.img==='anchor'&&!e.ring?(on?'':''):st(e)));
+}
+/** O mesmo desenho riscado bloco a bloco, com as ligações que o mod usa hoje. */
+function blocks(cv,S,draw){
+  cv.width=cv.height=S*16;const x=cv.getContext('2d');x.imageSmoothingEnabled=false;seed=7;floor(x,S);
+  const h=(S-1)/2,set=new Set(),key=(a,b)=>a+','+b;
+  draw.forEach(e=>lines(e).forEach(q=>{const n=Math.ceil(length(q)*8);for(let i=0;i<=n;i++){const p=sample(q,i/n);set.add(key(Math.round(p[0]),Math.round(p[1])))}}));
+  draw.forEach(e=>{if(e.t==='s')set.delete(key(Math.round(e.pos[0]),Math.round(e.pos[1])))});
+  for(const c of set){const[a,b]=c.split(',').map(Number);if(Math.max(Math.abs(a),Math.abs(b))>h)continue;
+    for(const[i,j]of[[1,0],[0,1],[1,1],[1,-1]]){if(!set.has(key(a+i,b+j)))continue;
+      if(i&&j&&(set.has(key(a+i,b))||set.has(key(a,b+j))))continue;
+      stroke(x,{a:[a,b],b:[a+i,b+j]},S,CHALK)}}
+  draw.forEach(e=>e.t==='s'&&symbol(x,{...e,pos:e.pos.map(Math.round),ring:0,dots:0},S,''));
+}
+
+// ---- leitura
+let cur='varredura',step=-1,timer=0,frame=0;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const pic=(n,z)=>{const p=pics[n];return`<img alt="" src="${p.src}" width="${p.width*z}" height="${p.height*z}">`};
+function token([k,s]){
+  const body=k[0]==='='?`<b>${k.slice(1)}</b>`:k==='~'?`<span style="display:inline-grid;justify-items:center;gap:3px">${pic('turn_2',1.5)}${pic('accumulate',2)}${pic('turn_0',1.5)}</span>`:pic(k,pics[k].width>14&&k!=='gather'?2:2.5);
+  return`<i data-s="${[].concat(s).join(" ")}">${body}</i>`}
+function show(){
+  const m=SPELLS[cur],s=m.steps[step];cancelAnimationFrame(frame);
+  $('say').className=s?'say':'say all';
+  $('say').innerHTML=m.steps.map((q,i)=>`<span class="${i===step?'on':''}">${q.seg}</span>`).join(' ');
+  $('why').textContent=s?s.why:'Este é o círculo inteiro. Leia passo a passo para ver de onde sai cada palavra.';
+  document.querySelectorAll('#math i').forEach(i=>i.classList.toggle('on',i.dataset.s.split(' ').includes(String(step))));
+  $('back').disabled=step<0;$('next').disabled=step>=m.steps.length-1;
+  if(!s||calm){paint($('floor'),m.size,m.draw,s?s.on:null);return}
+  const t0=performance.now(),run=t=>{const f=Math.min(1,(t-t0)/650);paint($('floor'),m.size,m.draw,s.on,f);if(f<1)frame=requestAnimationFrame(run)};
+  frame=requestAnimationFrame(run);
+}
+function choose(k){cur=k;step=-1;stop();document.querySelectorAll('#pick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));$('math').innerHTML=SPELLS[k].math.map(token).join('');show()}
+function stop(){clearInterval(timer);timer=0;$('play').textContent='Ler o círculo'}
+function move(d){step=Math.max(-1,Math.min(SPELLS[cur].steps.length-1,step+d));show()}
+$('play').onclick=()=>{if(timer){stop();return}
+  if(step>=SPELLS[cur].steps.length-1)step=-1;move(1);$('play').textContent='Pausar';
+  timer=setInterval(()=>{if(step>=SPELLS[cur].steps.length-1){step=-1;stop();show()}else move(1)},2600)};
+$('next').onclick=()=>{stop();move(1)};$('back').onclick=()=>{stop();move(-1)};
+$('pick').innerHTML=Object.entries(SPELLS).map(([k,m])=>`<button data-k="${k}" aria-pressed="false">${m.name}</button>`).join('');
+$('pick').onclick=e=>{const b=e.target.closest('button');if(b)choose(b.dataset.k)};
+$('dict').innerHTML=DICT.map((d,i)=>`<div><canvas id="d${i}" role="img" aria-label="${d.h}"></canvas><h3>${d.h}</h3><p>${d.p}</p></div>`).join('');
+Promise.all(IMG.map(k=>new Promise(r=>{const p=new Image();p.onload=p.onerror=r;p.src='imagens/'+k+'.png';pics[k]=p}))).then(()=>{
+  DICT.forEach((d,i)=>paint($('d'+i),d.size,d.draw));
+  paint($('exact'),13,SPELLS.varredura.draw);blocks($('grid'),13,SPELLS.varredura.draw);
+  const h=location.hash.slice(1);choose(SPELLS[h]?h:'varredura');
+});
+}
+</script></body></html>

@@ -1,0 +1,18 @@
+PROTÓTIPOS DO MATHMOD
+
+Suba esta pasta inteira para o site, sem mudar os nomes nem a organização.
+Pode ser na raiz ou em uma subpasta: todos os caminhos são relativos.
+
+index.html                   página que leva aos dois protótipos
+mesa/index.html              Mesa com fórmulas
+mesa/alfabeto.html           o que cada símbolo quer dizer
+circulos-de-giz/index.html   Círculos de giz
+
+mesa/imagens, circulos-de-giz/imagens e capas guardam as imagens.
+fontes guarda as letras e as licenças delas (OFL, uso livre).
+
+Para usar só um protótipo, leve a pasta dele e a pasta fontes, lado a lado.
+Para mostrar dentro de uma página que já existe:
+
+<iframe src="mathmod-prototipos/mesa/index.html" title="Mesa com fórmulas"
+        style="width:100%;height:870px;border:0"></iframe>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Metamagia e novas dimensões</title>
+<meta name="description" content="Protótipo interativo em 3D da metamagia e das novas dimensões do MathMod.">
+<link rel="stylesheet" href="../fontes/fontes.css">
+<style>
+:root{color-scheme:dark;--bg:#17171c;--slab:#23232a;--edge:#3b3a45;--ink:#f2e9d8;--soft:#b9b0a0;--teal:#6de2d6;--gold:#f0c65a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Jersey 15","Atkinson Hyperlegible",sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,4.4vw,48px)}h2{font-size:32px}p{margin:0;max-width:66ch}
+main{padding-block:clamp(16px,2.6vw,36px);padding-inline:max(16px,calc(50vw - 620px));display:grid;gap:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-size:16px;min-height:44px;padding:6px 13px;color:var(--ink);background:transparent;border:2px solid var(--edge);cursor:pointer}
+button:hover{border-color:var(--soft)}button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:#17171c;border-color:var(--ink)}
+#tabs button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#0d2321;font-weight:700}
+.top{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(16px,2.4vw,32px);align-items:start}
+#view{position:relative;height:clamp(340px,64vh,640px);background:#101014;overflow:hidden;touch-action:pan-y;cursor:grab}
+#view canvas{display:block;width:100%;height:100%}
+.tag{position:absolute;left:0;top:0;padding:1px 8px;background:#101014d9;font-size:15px;white-space:nowrap;pointer-events:none}
+.hint{position:absolute;right:10px;bottom:8px;font-size:14px;color:var(--soft);pointer-events:none}
+.side{display:grid;gap:14px;align-content:start}
+label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px}label b{color:var(--teal)}
+input[type=range]{grid-column:1/-1;width:100%;height:32px;accent-color:var(--teal);margin:0}
+dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 14px;margin:0;padding:12px 14px;background:#101014}dt{color:var(--soft)}dd{margin:0;text-align:right;font-weight:700}
+[hidden]{display:none!important}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}#view{height:min(400px,54vh)}}
+.volta{display:block;padding:14px max(16px,calc(50vw - 620px)) 0;color:var(--teal)}
+</style></head><body>
+<a class="volta" href="../">Todos os protótipos</a>
+<main>
+ <h1>Metamagia e novas dimensões</h1>
+ <div class="row" id="tabs"></div>
+ <div class="top">
+  <div id="view" role="img" aria-label="Cena 3D"><span class="hint">arraste para girar</span></div>
+  <div class="side">
+   <h2 id="title"></h2><p id="say"></p>
+   <div class="row" id="opts"></div>
+   <label for="s" id="sl"><span id="sn"></span><b id="sv"></b><input type="range" id="s"></label>
+   <dl id="facts"></dl>
+  </div>
+ </div>
+</main>
+<script src="three.min.js"></script>
+<script src="main.js"></script>
+<script src="../links.js"></script>
+</body></html>
